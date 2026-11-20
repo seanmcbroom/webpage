@@ -9,7 +9,8 @@ import { Page } from "./components/Layout/Page";
     <RouterView v-slot="{ Component }">
       <template v-if="Component">
         <Transition mode="out-in">
-          <KeepAlive>
+          <!-- Editor pages always start fresh (no stale form or unsaved state) -->
+          <KeepAlive :exclude="/^Admin/">
             <Suspense>
               <!-- main content -->
               <component :is="Component"></component>

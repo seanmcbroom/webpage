@@ -14,8 +14,10 @@ declare module 'vue' {
   export interface GlobalComponents {
     BlogPost: typeof import('./../src/components/BlogPost.vue')['default']
     LanguageSelector: typeof import('./../src/components/Selectors/LanguageSelector/LanguageSelector.vue')['default']
+    MarkdownEditor: typeof import('./../src/components/admin/MarkdownEditor.vue')['default']
     Page: typeof import('./../src/components/Layout/Page/Page.vue')['default']
     PageSuspense: typeof import('./../src/components/PageSuspense.vue')['default']
+    PostArticle: typeof import('./../src/components/PostArticle.vue')['default']
     PSABanner: typeof import('./../src/components/Layout/PSABanner/PSABanner.vue')['default']
     ResponsiveImage: typeof import('./../src/components/Layout/ResponsiveImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
@@ -27,8 +29,10 @@ declare module 'vue' {
 declare global {
   const BlogPost: typeof import('./../src/components/BlogPost.vue')['default']
   const LanguageSelector: typeof import('./../src/components/Selectors/LanguageSelector/LanguageSelector.vue')['default']
+  const MarkdownEditor: typeof import('./../src/components/admin/MarkdownEditor.vue')['default']
   const Page: typeof import('./../src/components/Layout/Page/Page.vue')['default']
   const PageSuspense: typeof import('./../src/components/PageSuspense.vue')['default']
+  const PostArticle: typeof import('./../src/components/PostArticle.vue')['default']
   const PSABanner: typeof import('./../src/components/Layout/PSABanner/PSABanner.vue')['default']
   const ResponsiveImage: typeof import('./../src/components/Layout/ResponsiveImage.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
