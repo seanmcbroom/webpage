@@ -4,14 +4,9 @@
     "module": "nodenext",
     "rootDir": "./src",
     "outDir": "./dist",
-    "paths": {
-      "@/*": ["./src/*"],
-      "@/test/*": ["./test/*"]
-    },
     "types": ["node"],
-    "lib": ["es2023"],
-    "composite": true
+    "lib": ["es2023"]
   },
-  "include": ["src/**/*", "test/**/*"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules"]
 }
