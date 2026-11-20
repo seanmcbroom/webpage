@@ -11,29 +11,34 @@ permissions:
   checks: write
   contents: write
 
+# NOTE: "Run Tests" and "Run Linters" are required status checks in the main-branch ruleset; keep the job names.
 jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22.17.0'
+          node-version: '24'
+          cache: npm
       - run: npm ci
       - run: npm run test
+      - run: npm run build -w frontend
+      - run: npm run build -w backend
 
   lint:
     name: Run Linters
     runs-on: ubuntu-latest
-    needs: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22.17.0'
+          node-version: '24'
+          cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run check:types -w frontend
 
   tag:
     name: Tag Version
@@ -41,10 +46,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test, lint]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22.17.0'
+          node-version: '24'
 
       - name: Read version from package.json
         id: version
@@ -69,4 +74,3 @@ jobs:
           git config user.email "github-actions@github.com"
           git tag ${{ steps.version.outputs.version }}
           git push origin ${{ steps.version.outputs.version }}
-

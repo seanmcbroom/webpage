@@ -10,31 +10,31 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.11.0",
+    "node": ">=22.13.0",
     "npm": ">=10.9.0",
     "yarn": "yarn is not supported. Please use npm"
   },
   "scripts": {
-    "lint": "npm run lint -ws --if-present",
-    "lint:fix": "npm run lint:fix -ws --if-present",
-    "test": "npm run test -ws --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
     "dev": "concurrently \"npm run dev -w frontend\" \"npm run dev -w backend\""
   },
   "devDependencies": {
-    "@types/node": "26.1.1",
-    "@typescript-eslint/eslint-plugin": "8.63.0",
-    "concurrently": "10.0.3",
-    "eslint": "9.39.2",
+    "@types/node": "26.6.6",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@typescript-eslint/parser": "8.73.0",
+    "concurrently": "10.0.7",
+    "eslint": "10.15.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-import-x": "4.18.1",
+    "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "eslint-plugin-vue": "10.9.2",
-    "type-fest": "5.7.0",
+    "eslint-plugin-vue": "10.12.1",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.63.0",
-    "vitest": "4.1.10",
-    "vue-tsc": "3.3.7",
-    "tsx": "4.22.4"
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.1",
+    "vue-tsc": "3.3.14"
   }
 }

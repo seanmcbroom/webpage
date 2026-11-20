@@ -5,7 +5,6 @@ import vueJsx from "@vitejs/plugin-vue-jsx";
 import { resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import {
-  Vuetify3Resolver,
   VueUseComponentsResolver,
   VueUseDirectiveResolver
 } from "unplugin-vue-components/resolvers";
@@ -30,11 +29,7 @@ export default defineConfig({
     // This plugin allows to autoimport Vue components
     Components({
       dts: "./types/components.d.ts",
-      resolvers: [
-        Vuetify3Resolver(),
-        VueUseComponentsResolver(),
-        VueUseDirectiveResolver()
-      ]
+      resolvers: [VueUseComponentsResolver(), VueUseDirectiveResolver()]
     })
   ],
   resolve: {

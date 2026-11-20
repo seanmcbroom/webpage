@@ -8,7 +8,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "composite": true
+    "noEmit": true
   },
   "include": ["src/**/*", "scripts/**/*", "types/**/*", "vite.config.ts"],
   "exclude": ["node_modules"]
