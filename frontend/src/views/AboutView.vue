@@ -33,7 +33,7 @@
       <span>{{ t("age") }}: {{ getYearsSince(birthday) }} </span>
     </span>-->
 
-    <a href="/">{{ t("home") }}</a>
+    <RouterLink to="/">{{ t("home") }}</RouterLink>
   </div>
 </template>
 

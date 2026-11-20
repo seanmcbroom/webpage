@@ -20,7 +20,7 @@
       </span>
     </div>
 
-    <a href="/">{{ t("home") }}</a>
+    <RouterLink to="/">{{ t("home") }}</RouterLink>
   </div>
 </template>
 

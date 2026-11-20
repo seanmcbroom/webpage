@@ -2,15 +2,14 @@
   <label id="language-desc" for="language" class="sr-only"
     >Select Language</label
   >
+  <!-- Shows the effective locale; picking one stores it as the user's preference -->
   <select
     id="language"
     aria-labelledby="language-desc"
-    v-model="clientSettings.locale"
+    :value="i18n.locale.value"
     @change="
       (event: Event) => {
-        const target = event.target as HTMLSelectElement;
-        const selectedLocale = target.value;
-        clientSettings.locale = selectedLocale;
+        clientSettings.locale = (event.target as HTMLSelectElement).value;
       }
     "
   >

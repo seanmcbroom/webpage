@@ -36,13 +36,23 @@ class ClientSettingsStore extends CommonStore<ClientSettingsState> {
     return this._state.locale;
   }
 
+  /**
+   * Apply the effective locale. The stored preference stays "auto" (follow the browser)
+   * until the user picks a language; an unsupported browser language falls back to the
+   * default locale. ("auto" itself must never reach vue-i18n: Intl throws a RangeError on it.)
+   */
   private readonly _updateLocale = (): void => {
-    this.locale =
-      this.locale === "auto"
-        ? this._BROWSER_LANGUAGE.value || String(i18n.fallbackLocale.value)
-        : this.locale;
+    const browserLanguage = this._BROWSER_LANGUAGE.value;
+    let effective = this.locale;
 
-    i18n.locale.value = this.locale;
+    if (effective === "auto") {
+      effective = i18n.availableLocales.includes(browserLanguage)
+        ? browserLanguage
+        : String(i18n.fallbackLocale.value);
+    }
+
+    i18n.locale.value = effective;
+    document.documentElement.lang = effective;
   };
 
   public constructor() {

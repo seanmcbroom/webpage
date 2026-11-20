@@ -42,8 +42,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "^/api": {
-        target: "http://localhost:5055",
+      "^/(api|uploads)/": {
+        target: "http://localhost:4882",
         changeOrigin: false,
         secure: false
       }
