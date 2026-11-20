@@ -1,12 +1,11 @@
 import fs from "fs";
 import path from "path";
 import { routes } from "../src/router/routes.js";
-import { getBlogRoutes } from "./getBlogRoutes.js";
 
 const hostname = "https://seanmcbroom.com";
 const distDir = path.resolve("./dist");
-const blogDir = path.resolve("./src/assets/posts");
 
+// Blog posts now live in the backend database, so only static pages are listed here
 function generateSitemap() {
   const staticRoutes = routes
     .filter((r) => !r.dynamic)
@@ -17,23 +16,7 @@ function generateSitemap() {
       lastmod: new Date().toISOString()
     }));
 
-  const blogRoutes = getBlogRoutes().map((b) => {
-    const filePath = path.join(blogDir, `${b.slug.replace("posts/", "")}.md`);
-    let lastmod = new Date().toISOString();
-    if (fs.existsSync(filePath)) {
-      const stats = fs.statSync(filePath);
-      lastmod = stats.mtime.toISOString();
-    }
-
-    return {
-      url: `${hostname}/${b.slug}`,
-      changefreq: "weekly",
-      priority: "0.6",
-      lastmod
-    };
-  });
-
-  const allRoutes = [...staticRoutes, ...blogRoutes];
+  const allRoutes = staticRoutes;
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

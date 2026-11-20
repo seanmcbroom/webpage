@@ -15,28 +15,28 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:inspect": "eslint-config-inspector",
-    "build": "vite build && tsx scripts/generateSitemap.ts && tsx scripts/staticImages.ts",
+    "build": "vite build && tsx scripts/generateSitemap.ts",
     "check": "npm run lint && npm run check:types",
     "check:types": "vue-tsc",
     "start": "vite",
     "serve": "vite preview",
     "dev": "npm run start",
     "prod": "npm run build && npm run serve",
-    "clean": "git clean -fxd"
+    "clean": "git clean -fxd",
+    "test": "vitest run"
   },
   "dependencies": {
     "@intlify/unplugin-vue-i18n": "11.2.8",
     "@tailwindcss/vite": "4.3.5",
     "@vueuse/core": "15.0.0",
     "defu": "6.1.7",
-    "markdown-it": "14.3.0",
+    "markdown-it": "15.0.3",
     "vue": "3.5.45",
     "vue-i18n": "11.4.23",
     "vue-router": "5.5.1"
   },
   "devDependencies": {
     "@tailwindcss/typography": "0.5.20",
-    "@types/markdown-it": "^14.2.0",
     "@vitejs/plugin-vue": "6.0.11",
     "@vitejs/plugin-vue-jsx": "5.1.6",
     "globals": "17.14.0",

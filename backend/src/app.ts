@@ -92,12 +92,6 @@ function mountFrontend(app: Express, frontendDir: string): void {
       fallthrough: false,
       immutable: true,
       maxAge: "1y",
-      setHeaders: (res, filePath) => {
-        // Copied as-is (not content-hashed), so they must be able to change
-        if (filePath.includes(`${path.sep}static-images${path.sep}`)) {
-          res.setHeader("Cache-Control", "public, max-age=86400");
-        }
-      },
     }),
   );
 
