@@ -1,0 +1,3 @@
+# Always check out text files with LF so Prettier (via ESLint) passes on Windows too,
+# regardless of the machine's core.autocrlf setting.
+* text=auto eol=lf
