@@ -17,6 +17,7 @@
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "check:types": "npm run check:types --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "dev": "concurrently \"npm run dev -w frontend\" \"npm run dev -w backend\""
   },

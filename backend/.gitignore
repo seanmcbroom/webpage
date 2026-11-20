@@ -1,2 +1,6 @@
 node_modules
 /src/dist/*
+
+# Local data (SQLite database + uploads) and secrets for `npm run dev`
+/data
+.env

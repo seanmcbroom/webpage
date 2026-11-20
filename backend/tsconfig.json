@@ -2,11 +2,10 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "module": "nodenext",
-    "rootDir": "./src",
-    "outDir": "./dist",
     "types": ["node"],
-    "lib": ["es2023"]
+    "lib": ["es2023"],
+    "noEmit": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "test/**/*", "scripts/**/*", "vitest.config.ts"],
   "exclude": ["node_modules"]
 }
