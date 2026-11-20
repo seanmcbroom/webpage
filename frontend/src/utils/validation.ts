@@ -1,5 +1,3 @@
-import type { AxiosError } from "axios";
-
 /**
  * Validator to which enforces that a select component has at least one value selected
  */
@@ -63,13 +61,6 @@ export function isNil(value: unknown): value is null | undefined {
  */
 export function isObj(value: unknown): value is object {
   return typeof value === "object" && !isNull(value);
-}
-
-/**
- * TypeScript type guard for AxiosError
- */
-export function isAxiosError(object: unknown): object is AxiosError {
-  return isObj(object) && "isAxiosError" in object;
 }
 
 /**

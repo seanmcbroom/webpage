@@ -3,3 +3,5 @@ node_modules
 # build files
 /frontend/dist
 /backend/dist
+# TypeScript incremental build info
+*.tsbuildinfo

@@ -9,7 +9,7 @@ import vueParser from 'vue-eslint-parser';
 
 import prettierConfig from 'eslint-config-prettier';
 import eslintPluginPrettier from 'eslint-plugin-prettier';
-import eslintPluginImport from 'eslint-plugin-import';
+import eslintPluginImport from 'eslint-plugin-import-x';
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -95,11 +95,6 @@ export default [
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-unused-vars': 'off',
     },
-    settings: {
-      'import/resolver': {
-        typescript: { alwaysTryTypes: true, project: './tsconfig.json' },
-      },
-    },
   },
 
   // Prettier overrides
@@ -109,6 +104,6 @@ export default [
 
   // Ignore these files/folders
   {
-    ignores: ['dist/**/*', 'eslint.config.js', 'webpack.config.js'],
+    ignores: ['dist/**/*', 'eslint.config.js'],
   },
 ];
