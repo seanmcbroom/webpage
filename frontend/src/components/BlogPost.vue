@@ -1,66 +1,77 @@
 <script setup lang="ts">
-import MarkdownIt from "markdown-it";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
+import { ApiError } from "@/api/client";
+import type { PostView } from "@/api/posts";
+import { getPost } from "@/api/posts";
 import { useMeta } from "@/composables/useMeta";
-import { posts } from "@/utils/blog-posts";
+import { formatDate, sameDay } from "@/utils/dates";
+import { getLocaleShort } from "@/utils/i18n";
+import { renderMarkdown } from "@/utils/markdown";
+
+const AUTHOR = "Sean McBroom";
 
 const route = useRoute();
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 
-const html = ref("");
-const created = ref(new Date());
-const updated = ref(new Date());
-const meta = ref<Record<string, string>>({});
-const title = ref("");
-const description = ref("");
+const post = ref<PostView>();
+const state = ref<"loading" | "ready" | "not-found" | "error">("loading");
+const html = computed(() =>
+  post.value ? renderMarkdown(post.value.body) : "",
+);
 
-useMeta({
-  title: title,
-  description: description,
+const byline = computed(() => {
+  const p = post.value;
+
+  if (!p) return "";
+
+  return [
+    `${t("by")} ${AUTHOR}`,
+    p.publishedAt &&
+      `${t("uploaded")} ${formatDate(p.publishedAt, locale.value)}`,
+    !sameDay(p.publishedAt, p.updatedAt) &&
+      `${t("updated")} ${formatDate(p.updatedAt, locale.value)}`,
+  ]
+    .filter(Boolean)
+    .join(" • ");
 });
 
-// Function to load Markdown for a given slug + locale
-const loadMarkdown = (slug: string, lang: string) => {
-  const file = Object.keys(posts).find((path) =>
-    path.endsWith(`${slug}.${lang}.md`),
-  );
+const translated = computed(
+  () => !post.value || post.value.locale === getLocaleShort(locale.value),
+);
 
-  if (!file) {
-    if (lang !== "en") {
-      loadMarkdown(slug, "en");
-      return;
-    }
+useMeta({
+  title: () => post.value?.title,
+  description: () => post.value?.description,
+});
 
-    html.value = "";
-    meta.value = {};
-    return;
+let latest = 0;
+
+const load = async (slug: string, lang: string) => {
+  const request = ++latest;
+
+  if (post.value?.slug !== slug) {
+    post.value = undefined;
+    state.value = "loading";
   }
 
-  const raw = posts[file];
-  const match = /^---([\s\S]*?)---/.exec(raw);
-  let markdown = raw;
+  try {
+    const result = await getPost(slug, getLocaleShort(lang));
 
-  if (match) {
-    meta.value = {};
-    match[1]
-      .trim()
-      .split("\n")
-      .forEach((line) => {
-        const [key, value] = line.split(":").map((s) => s.trim());
-        if (key) meta.value[key] = value?.replace(/"/g, "");
-      });
-    markdown = raw.slice(match[0].length).trim();
+    // Ignore responses to requests that were superseded by a newer navigation
+    if (request !== latest) return;
+
+    post.value = result;
+    state.value = "ready";
+  } catch (error) {
+    if (request !== latest) return;
+
+    post.value = undefined;
+    state.value =
+      error instanceof ApiError && error.status === 404 ? "not-found" : "error";
   }
-
-  const md = new MarkdownIt({ html: true });
-  html.value = md.render(markdown);
-  created.value = new Date(meta.value.upload);
-  updated.value = new Date(meta.value.update);
-  title.value = meta.value.title;
-  description.value = meta.value.description;
 };
 
 // Watch both slug and locale. The view is cached by <KeepAlive>, so the same instance
@@ -68,7 +79,7 @@ const loadMarkdown = (slug: string, lang: string) => {
 watch(
   [() => route.params.slug, () => locale.value],
   ([slug, lang]) => {
-    if (typeof slug === "string" && lang) loadMarkdown(slug, lang);
+    if (typeof slug === "string" && lang) void load(slug, lang);
   },
   { immediate: true },
 );
@@ -78,40 +89,41 @@ watch(
   <article
     class="prose md:max-w-[700px] max-w-[500px] mx-auto my-10 px-4 sm:px-6 lg:px-0"
   >
-    <!-- Header -->
-    <header class="border-b border-gray-200 [&>*]:mb-5 [&>*]:mt-0 mb-5">
-      <!-- Title -->
+    <p v-if="state === 'loading'" class="text-gray-500">{{ t("loading") }}</p>
+
+    <template v-else-if="post">
+      <!-- Header -->
+      <header class="border-b border-gray-200 [&>*]:mb-5 [&>*]:mt-0 mb-5">
+        <h1 class="font-extrabold text-3xl md:text-4xl leading-tight">
+          {{ post.title }}
+        </h1>
+
+        <p class="text-gray-500 text-sm">{{ byline }}</p>
+
+        <p v-if="post.description" class="text-gray-600 italic text-sm">
+          {{ post.description }}
+        </p>
+
+        <p v-if="!translated" class="text-gray-500 text-sm">
+          {{ t("post-not-translated") }}
+        </p>
+
+        <LanguageSelector />
+      </header>
+
+      <!-- Markdown content -->
+      <div v-html="html" class="[&>*]:mb-4 [&>*]:mt-4"></div>
+    </template>
+
+    <template v-else>
       <h1 class="font-extrabold text-3xl md:text-4xl leading-tight">
-        {{ meta.title || $t("unavailable-blog-post") }}
-      </h1>
-
-      <!-- Metadata -->
-      <p class="text-gray-500 text-sm flex flex-wrap gap-x-2 gap-y-1">
         {{
-          [
-            meta.author ? `${$t("by")} ${meta.author}` : null,
-            meta.upload
-              ? `${$t("uploaded")} ${created.toLocaleDateString(locale)}`
-              : null,
-            meta.update
-              ? `${$t("updated")} ${updated.toLocaleDateString(locale)}`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" • ")
+          state === "not-found"
+            ? t("unavailable-blog-post")
+            : t("blog-load-error")
         }}
-      </p>
-
-      <!-- Description -->
-      <p v-if="meta.description" class="text-gray-600 italic text-sm">
-        {{ meta.description }}
-      </p>
-
-      <!-- Language selector -->
-      <LanguageSelector />
-    </header>
-
-    <!-- Markdown content -->
-    <div v-html="html" class="[&>*]:mb-4 [&>*]:mt-4"></div>
+      </h1>
+      <RouterLink to="/blog">{{ t("blog") }}</RouterLink>
+    </template>
   </article>
 </template>
