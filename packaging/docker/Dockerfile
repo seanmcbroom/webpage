@@ -27,6 +27,14 @@ RUN npm ci --omit=dev -w backend && npm cache clean --force
 COPY --from=build /app/backend/dist backend/dist
 # The backend serves the SPA from dist/frontend-build
 COPY --from=build /app/frontend/dist backend/dist/frontend-build
+# Posts imported into an empty database on first start
+COPY backend/seed backend/seed
+
+# SQLite database + uploaded images. Mount a persistent volume here, or every post
+# written in the editor is lost when the container is recreated.
+ENV DATA_DIR=/data
+RUN mkdir -p /data && chown node:node /data
+VOLUME /data
 
 USER node
 WORKDIR /app/backend
