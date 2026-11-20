@@ -32,7 +32,7 @@ class ClientSettingsStore extends CommonStore<ClientSettingsState> {
         : "auto";
   }
 
-  public get locale(): ClientSettthis._state.localeingsState["locale"] {
+  public get locale(): ClientSettingsState["locale"] {
     return this._state.locale;
   }
 
