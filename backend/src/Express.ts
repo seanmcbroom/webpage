@@ -10,16 +10,13 @@ const port = 4882;
 const app = express();
 const router = express.Router();
 const vueBuildPath = path.normalize(path.join(__dirname, "frontend-build"));
+const indexHtmlPath = path.join(vueBuildPath, "index.html");
 
 // Serve API routes
 app.use(router);
 
-// Set headers
+// Security headers for every response
 app.use((req, res, next) => {
-  // Add cache headers (for images, fonts, etc.)
-  res.setHeader("Cache-Control", `public, max-age=${60 * 60 * 24 * 7 * 1000}`); // 1 week
-
-  // Add CSP headers
   res.setHeader(
     "Content-Security-Policy",
     "default-src 'self' 'unsafe-inline'; " +
@@ -31,13 +28,37 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve static files from dist
-app.use(express.static(vueBuildPath));
+// Vite's hashed build output: safe to cache forever. Missing files are a 404, not the SPA.
+app.use(
+  "/assets",
+  express.static(path.join(vueBuildPath, "assets"), {
+    fallthrough: false,
+    immutable: true,
+    maxAge: "1y",
+    setHeaders: (res, filePath) => {
+      // Copied as-is (not content-hashed), so they must be able to change
+      if (filePath.includes(`${path.sep}static-images${path.sep}`)) {
+        res.setHeader("Cache-Control", "public, max-age=86400");
+      }
+    },
+  }),
+);
 
-// Serve app for all other requests
-app.use(async (req, res) => {
-  // Send the index.html file
-  res.sendFile(path.join(vueBuildPath, "index.html"));
+// Other build files (robots.txt, sitemap.xml, ...); index.html is handled below
+app.use(express.static(vueBuildPath, { index: false, maxAge: "1h" }));
+
+// Serve the app for all other requests (client-side routes)
+app.use((req, res) => {
+  // A request for a missing file (e.g. /foo.png) shouldn't get the SPA with a 200
+  if (path.extname(req.path)) {
+    res.sendStatus(404);
+
+    return;
+  }
+
+  // Always revalidate, so a deploy is picked up immediately
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(indexHtmlPath);
 });
 
 app.listen(port, () =>
