@@ -88,19 +88,22 @@ export function renderMarkdown(source: string): string {
   return md.render(source);
 }
 
-/** URL of the first image in a post, e.g. for a cover fallback */
-export function firstImage(source: string): string | undefined {
-  const find = (tokens: Token[]): string | undefined => {
+/** URLs of the images in a post, in order, without duplicates */
+export function imageUrls(source: string): string[] {
+  const urls = new Set<string>();
+  const collect = (tokens: Token[]) => {
     for (const t of tokens) {
-      if (t.type === "image") return attr(t, "src") || undefined;
-
-      const nested = t.children && find(t.children);
-
-      if (nested) return nested;
+      if (t.type === "image" && attr(t, "src")) urls.add(attr(t, "src"));
+      if (t.children) collect(t.children);
     }
-
-    return undefined;
   };
 
-  return find(md.parse(source, {}));
+  collect(md.parse(source, {}));
+
+  return [...urls];
+}
+
+/** URL of the first image in a post, e.g. for a cover fallback */
+export function firstImage(source: string): string | undefined {
+  return imageUrls(source)[0];
 }

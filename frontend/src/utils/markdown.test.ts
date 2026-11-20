@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstImage, renderMarkdown } from "./markdown";
+import { firstImage, imageUrls, renderMarkdown } from "./markdown";
 
 describe("renderMarkdown", () => {
   it("turns a lone image with a title into a captioned figure", () => {
@@ -34,6 +34,20 @@ describe("renderMarkdown", () => {
 
   it("passes raw HTML through (posts are written by the site owner)", () => {
     expect(renderMarkdown("<figure>x</figure>")).toBe("<figure>x</figure>");
+  });
+});
+
+describe("imageUrls", () => {
+  it("lists every image once, in order", () => {
+    expect(
+      imageUrls(
+        "![a](/one.png)\n\nText ![b](/two.png)\n\n> ![c](/one.png)\n\n- ![d](/three.png)"
+      )
+    ).toEqual(["/one.png", "/two.png", "/three.png"]);
+  });
+
+  it("ignores images in code", () => {
+    expect(imageUrls("`![a](/one.png)`\n\n    ![b](/two.png)")).toEqual([]);
   });
 });
 
