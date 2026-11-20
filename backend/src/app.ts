@@ -109,6 +109,12 @@ function mountFrontend(app: Express, frontendDir: string): void {
 
     // Always revalidate, so a deploy is picked up immediately
     res.setHeader("Cache-Control", "no-cache");
+
+    // The editor's pages have nothing worth indexing
+    if (req.path === "/admin" || req.path.startsWith("/admin/")) {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    }
+
     res.sendFile(indexHtml);
   });
 }
