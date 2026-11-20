@@ -63,11 +63,12 @@ const loadMarkdown = (slug: string, lang: string) => {
   description.value = meta.value.description;
 };
 
-// Watch both slug and locale
+// Watch both slug and locale. The view is cached by <KeepAlive>, so the same instance
+// is reused for every post; the slug is undefined while another route is shown.
 watch(
-  [() => locale.value],
-  ([lang]) => {
-    if (lang) loadMarkdown(route.params.slug as string, lang);
+  [() => route.params.slug, () => locale.value],
+  ([slug, lang]) => {
+    if (typeof slug === "string" && lang) loadMarkdown(slug, lang);
   },
   { immediate: true },
 );

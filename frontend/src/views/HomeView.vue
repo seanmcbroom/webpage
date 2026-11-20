@@ -21,12 +21,19 @@
 
     <span class="text-lg font-600 text-center">
       {{ $t("time in wdm") }}{{ $i18n.locale === "ja" ? "" : " "
-      }}<span class="font-bold">{{ currentTime }}</span> CDT
+      }}<span class="font-bold">{{ currentTime }}</span>
     </span>
 
     <div class="flex flex-row space-x-1 text-sm">
       <template v-for="(link, index) in links" :key="index">
-        <a :href="link.href" :target="link.target">{{ link.text }}</a>
+        <a
+          v-if="link.newTab"
+          :href="link.href"
+          target="_blank"
+          rel="noopener"
+          >{{ link.text }}</a
+        >
+        <RouterLink v-else :to="link.href">{{ link.text }}</RouterLink>
         <span v-if="index !== links.length - 1"> // </span>
       </template>
     </div>
@@ -36,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, watchEffect } from "vue";
+import { computed, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 
 import gunflintFallback from "@/assets/images/gunflint.jpg?w=300&as=url";
@@ -54,26 +61,19 @@ useMeta({
 interface Link {
   text: string;
   href: string;
-  target: "_blank" | "_self";
+  /** Open in a new tab (external links, the resume PDF) instead of client-side navigation */
+  newTab?: boolean;
 }
 
 const currentTime = ref("");
-const links = ref<Link[]>([]);
 
-const updateLinks = () => {
-  links.value = [
-    { text: t("about"), href: "about", target: "_self" },
-    { text: t("blog"), href: "blog", target: "_self" },
-    { text: t("resume"), href: "resume", target: "_blank" },
-    { text: t("contact"), href: "contact", target: "_self" },
-    {
-      text: t("github"),
-      href: "https://github.com/seanmcbroom",
-      target: "_blank",
-    },
-    // { text: t('sourceCode'), href: 'https://github.com/seanmcbroom', target: '_blank' }
-  ];
-};
+const links = computed<Link[]>(() => [
+  { text: t("about"), href: "/about" },
+  { text: t("blog"), href: "/blog" },
+  { text: t("resume"), href: "/resume", newTab: true },
+  { text: t("contact"), href: "/contact" },
+  { text: t("github"), href: "https://github.com/seanmcbroom", newTab: true },
+]);
 
 const updateCurrentTime = () => {
   const dateTimeFormat = new Intl.DateTimeFormat([locale.value], {
@@ -81,18 +81,16 @@ const updateCurrentTime = () => {
     hour: "numeric",
     minute: "numeric",
     second: "numeric",
+    // CST or CDT depending on the date (GMT-6/-5 in some locales)
+    timeZoneName: "short",
   });
 
   currentTime.value = dateTimeFormat.format(new Date());
 };
 
-updateLinks();
 updateCurrentTime();
 
-watch(locale, () => {
-  updateLinks();
-  updateCurrentTime();
-});
+watch(locale, updateCurrentTime);
 
 watchEffect(() => {
   const intervalId = setInterval(updateCurrentTime, 1000);
