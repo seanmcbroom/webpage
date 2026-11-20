@@ -11,9 +11,12 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "dev": "nodemon --watch \"src/**\" --ext \"ts,json\" --ignore \"src/**/*.spec.ts\" --exec \"tsx src/index.ts\"",
-    "build": "tsc",
+    "dev": "nodemon --watch src --ext ts,json --exec \"node --env-file-if-exists=.env --import tsx src/index.ts\"",
+    "build": "tsc -p tsconfig.build.json",
+    "check:types": "tsc --noEmit",
+    "test": "vitest run",
     "start": "node dist/index.js",
+    "hash-password": "tsx scripts/hash-password.ts",
     "clean": "git clean -fxd"
   },
   "devDependencies": {
