@@ -115,4 +115,9 @@ if (process.argv.includes("--save")) {
   for (const [key, value] of Object.entries(env)) {
     console.log(`${key}=${value}`);
   }
+
+  // stderr, so the output can still be redirected to a file
+  console.error(
+    "\nNothing was saved. To set the password on this computer, run:\n  npm run set-password -w backend",
+  );
 }
