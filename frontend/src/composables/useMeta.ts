@@ -1,5 +1,5 @@
 import type { MaybeRefOrGetter } from "vue";
-import { onActivated, toValue, watch } from "vue";
+import { onActivated, onDeactivated, toValue, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { upperFirst } from "@/utils/data-manipulation";
@@ -13,8 +13,12 @@ export interface PageMeta {
 
 export function useMeta(meta: PageMeta) {
   const { locale } = useI18n();
+  let active = true;
 
   const updateMeta = () => {
+    // Cached views keep reacting to changes; only the one on screen sets the title
+    if (!active) return;
+
     const title = toValue(meta.title);
 
     document.title = title
@@ -47,5 +51,11 @@ export function useMeta(meta: PageMeta) {
   );
 
   // Views are cached by <KeepAlive> in App.vue, so re-apply when a cached view is shown again
-  onActivated(updateMeta);
+  onActivated(() => {
+    active = true;
+    updateMeta();
+  });
+  onDeactivated(() => {
+    active = false;
+  });
 }
