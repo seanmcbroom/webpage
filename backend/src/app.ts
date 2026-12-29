@@ -11,6 +11,7 @@ import { authRouter, requireAdmin } from "./routes/auth.js";
 import { requireSameOrigin } from "./routes/middleware.js";
 import { adminPostsRouter, publicPostsRouter } from "./routes/posts.js";
 import { adminUploadsRouter, serveUploads } from "./routes/uploads.js";
+import { Seo } from "./seo.js";
 
 export interface AppDependencies {
   config: Config;
@@ -82,8 +83,23 @@ function apiRouter(deps: Required<AppDependencies>): express.Router {
   return api;
 }
 
-function mountFrontend(app: Express, frontendDir: string): void {
-  const indexHtml = path.join(frontendDir, "index.html");
+function mountFrontend(app: Express, { config, db }: AppDependencies): void {
+  const { frontendDir } = config;
+  const indexHtml = fs.readFileSync(
+    path.join(frontendDir, "index.html"),
+    "utf8",
+  );
+  const seo = Seo.load(
+    frontendDir,
+    new PostRepository(db),
+    config.publicUrl.origin,
+  );
+
+  if (seo) {
+    app.get("/sitemap.xml", (req, res) => {
+      res.type("application/xml").send(seo.sitemap());
+    });
+  }
 
   // Vite's hashed build output: safe to cache forever. Missing files are a 404, not the SPA.
   app.use(
@@ -95,7 +111,7 @@ function mountFrontend(app: Express, frontendDir: string): void {
     }),
   );
 
-  // Other build files (robots.txt, sitemap.xml, ...); index.html is handled below
+  // Other build files (robots.txt, ...); index.html is handled below
   app.use(express.static(frontendDir, { index: false, maxAge: "1h" }));
 
   // Serve the app for all other requests (client-side routes)
@@ -113,9 +129,19 @@ function mountFrontend(app: Express, frontendDir: string): void {
     // The editor's pages have nothing worth indexing
     if (req.path === "/admin" || req.path.startsWith("/admin/")) {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      res.type("html").send(indexHtml);
+
+      return;
     }
 
-    res.sendFile(indexHtml);
+    const page = seo?.page(req.path);
+
+    // A real 404 makes search engines drop pages that are gone; the app still explains
+    if (seo && !page) res.status(404);
+
+    res
+      .type("html")
+      .send(seo && page ? seo.render(indexHtml, page) : indexHtml);
   });
 }
 
@@ -141,7 +167,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use("/uploads", serveUploads(full.uploadsDir));
 
   if (fs.existsSync(path.join(full.config.frontendDir, "index.html"))) {
-    mountFrontend(app, full.config.frontendDir);
+    mountFrontend(app, full);
   }
 
   return app;

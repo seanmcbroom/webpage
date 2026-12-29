@@ -11,7 +11,9 @@
         :key="post.slug"
         class="flex items-baseline justify-between gap-5"
       >
-        <RouterLink :to="`/posts/${post.slug}`">{{ post.title }}</RouterLink>
+        <RouterLink :to="localizePath(`/posts/${post.slug}`, locale)">{{
+          post.title
+        }}</RouterLink>
         <time
           :datetime="post.publishedAt ?? undefined"
           class="shrink-0 text-[var(--color-muted)] tabular-nums"
@@ -31,6 +33,7 @@ import { listPosts } from "@/api/posts";
 import { useMeta } from "@/composables/useMeta";
 import { formatPostDate } from "@/utils/dates";
 import { getLocaleShort } from "@/utils/i18n";
+import { localizePath } from "@/utils/locale-path";
 
 const { t, locale } = useI18n();
 

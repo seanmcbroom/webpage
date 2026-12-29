@@ -4,6 +4,7 @@ import { RouterView, useRoute } from "vue-router";
 
 import { Page } from "./components/Layout/Page";
 import SiteHeader from "./components/Layout/SiteHeader.vue";
+import { parsePath } from "./utils/locale-path";
 
 const route = useRoute();
 
@@ -11,7 +12,7 @@ const route = useRoute();
 const framed = computed(
   () =>
     route.matched.length > 0 &&
-    route.path !== "/resume" &&
+    parsePath(route.path).base !== "/resume" &&
     !route.path.startsWith("/admin"),
 );
 </script>
