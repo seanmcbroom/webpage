@@ -24,6 +24,7 @@ const route = useRoute();
 const links = computed<Link[]>(() => [
   { text: t("about"), href: "/about" },
   { text: t("blog"), href: "/blog" },
+  { text: t("projects"), href: "/projects" },
   { text: t("resume"), href: "/resume", newTab: true },
   { text: t("contact"), href: "/contact" },
   { text: t("github"), href: "https://github.com/seanmcbroom", newTab: true },
@@ -105,6 +106,12 @@ const time = computed(() =>
 .name a {
   color: var(--color-regal-blue);
   text-decoration: none;
+}
+
+/* Small enough for the links and clock to share a line */
+nav,
+.clock {
+  font-size: 15px;
 }
 
 ul {

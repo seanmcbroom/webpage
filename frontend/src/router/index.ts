@@ -6,6 +6,7 @@ import type { Component } from "vue";
 import HomeView from "../views/HomeView.vue";
 import AboutView from "../views/AboutView.vue";
 import BlogView from "../views/BlogView.vue";
+import ProjectsView from "../views/ProjectsView.vue";
 import ResumeView from "../views/ResumeView.vue";
 import ContactView from "../views/ContactView.vue";
 import BlogPost from "../components/BlogPost.vue";
@@ -24,6 +25,7 @@ const routeMap: Record<string, Component> = {
   "/": HomeView,
   "/about": AboutView,
   "/blog": BlogView,
+  "/projects": ProjectsView,
   "/resume": ResumeView,
   "/contact": ContactView,
   "/posts/:slug": BlogPost
