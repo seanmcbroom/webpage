@@ -27,7 +27,7 @@ function sendWriteError(res: Response, error: unknown): void {
   throw error;
 }
 
-/** Public, read-only: published posts only */
+/** Public, read-only: published posts that aren't private */
 export function publicPostsRouter(posts: PostRepository): Router {
   const router = Router();
 
@@ -55,7 +55,7 @@ export function adminPostsRouter(posts: PostRepository): Router {
   const router = Router();
 
   router.get("/", (req, res) => {
-    res.json(posts.list({ locale: localeParam(req), includeDrafts: true }));
+    res.json(posts.list({ locale: localeParam(req), includeHidden: true }));
   });
 
   router.get("/:slug", (req, res) => {
@@ -92,6 +92,27 @@ export function adminPostsRouter(posts: PostRepository): Router {
     } catch (error) {
       sendWriteError(res, error);
     }
+  });
+
+  // Body: { private: boolean }
+  router.patch("/:slug", (req, res) => {
+    const isPrivate: unknown = req.body?.private;
+
+    if (typeof isPrivate !== "boolean") {
+      res.status(400).json({ error: "private must be true or false" });
+
+      return;
+    }
+
+    const post = posts.setPrivate(req.params.slug, isPrivate);
+
+    if (!post) {
+      res.status(404).json({ error: "Published post not found" });
+
+      return;
+    }
+
+    res.json(post);
   });
 
   router.delete("/:slug", (req, res) => {

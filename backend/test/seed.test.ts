@@ -73,6 +73,9 @@ describe("seeding", () => {
       "generating-japanese-subtitles",
       "purchasing-keitai",
     ]);
+    expect(posts.filter((p) => p.private).map((p) => p.input.slug)).toEqual([
+      "purchasing-keitai",
+    ]);
     expect(subtitles.input.publishedAt).toBe("2026-01-18");
     expect(subtitles.updatedAt).toBe("2026-02-09T12:00:00.000Z");
 
@@ -124,6 +127,21 @@ describe("seeding", () => {
     repo.delete("a-post");
     expect(seedIfNeeded(db, seedDir, uploads)).toBe(0);
     expect(repo.count()).toBe(0);
+  });
+
+  it("imports private posts hidden, with their date", () => {
+    const db = openDatabase(":memory:");
+    const repo = new PostRepository(db);
+
+    seedIfNeeded(db, REAL_SEED_DIR, makeDir());
+
+    expect(repo.list().map((p) => p.slug)).toEqual([
+      "generating-japanese-subtitles",
+    ]);
+    expect(repo.getDocument("purchasing-keitai")).toMatchObject({
+      private: true,
+      publishedAt: "2026-02-11",
+    });
   });
 
   it("imports draft posts unpublished", () => {

@@ -14,6 +14,9 @@ export const routes: RouteItem[] = [
     path: "/blog"
   },
   {
+    path: "/projects"
+  },
+  {
     path: "/resume"
   },
   {

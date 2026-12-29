@@ -19,6 +19,7 @@ interface PostRow {
   slug: string;
   cover: string | null;
   published_at: string | null;
+  private: number;
   created_at: string;
   updated_at: string;
 }
@@ -31,14 +32,15 @@ interface TranslationRow extends Translation {
 export interface ReadOptions {
   /** Preferred locale; falls back to the default locale, then any available one */
   locale?: string;
-  /** Include unpublished posts (admin only) */
-  includeDrafts?: boolean;
+  /** Include drafts and private posts (admin only) */
+  includeHidden?: boolean;
 }
 
-/** Optional timestamps, for importing existing posts */
+/** For importing existing posts */
 export interface WriteOptions {
   now?: string;
   createdAt?: string;
+  private?: boolean;
 }
 
 /** Pick the translation to show: requested locale, then the default, then the first available */
@@ -98,6 +100,7 @@ export class PostRepository {
       slug: row.slug,
       cover: row.cover,
       publishedAt: row.published_at,
+      private: row.private === 1,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       translations,
@@ -112,12 +115,13 @@ export class PostRepository {
 
       this.db
         .prepare(
-          "INSERT INTO posts (slug, cover, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+          "INSERT INTO posts (slug, cover, published_at, private, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
         )
         .run(
           input.slug,
           input.cover,
           input.publishedAt,
+          input.publishedAt && options.private ? 1 : 0,
           options.createdAt ?? now,
           now,
         );
@@ -130,6 +134,8 @@ export class PostRepository {
   /**
    * Replace a post (including its set of translations). `input.slug` may differ from
    * `slug` to rename it. Returns undefined when the post doesn't exist.
+   *
+   * A private post stays private (see setPrivate), unless it goes back to being a draft.
    */
   update(
     slug: string,
@@ -148,9 +154,18 @@ export class PostRepository {
       // ON UPDATE CASCADE moves the translations along with a renamed slug
       this.db
         .prepare(
-          "UPDATE posts SET slug = ?, cover = ?, published_at = ?, updated_at = ? WHERE slug = ?",
+          `UPDATE posts SET slug = ?, cover = ?, published_at = ?, updated_at = ?,
+             private = CASE WHEN ? THEN private ELSE 0 END
+           WHERE slug = ?`,
         )
-        .run(input.slug, input.cover, input.publishedAt, now, slug);
+        .run(
+          input.slug,
+          input.cover,
+          input.publishedAt,
+          now,
+          input.publishedAt ? 1 : 0,
+          slug,
+        );
       this.db
         .prepare("DELETE FROM post_translations WHERE slug = ?")
         .run(input.slug);
@@ -160,6 +175,20 @@ export class PostRepository {
     });
 
     return updated ? this.getDocument(input.slug) : undefined;
+  }
+
+  /**
+   * Hide a published post from the public, or show it again. Its publish and edit dates
+   * don't change. Returns undefined when there's no published post with this slug.
+   */
+  setPrivate(slug: string, isPrivate: boolean): PostDocument | undefined {
+    const { changes } = this.db
+      .prepare(
+        "UPDATE posts SET private = ? WHERE slug = ? AND published_at IS NOT NULL",
+      )
+      .run(isPrivate ? 1 : 0, slug);
+
+    return Number(changes) > 0 ? this.getDocument(slug) : undefined;
   }
 
   delete(slug: string): boolean {
@@ -198,7 +227,9 @@ export class PostRepository {
       params.push(slug);
     }
 
-    if (!options.includeDrafts) where.push("published_at IS NOT NULL");
+    if (!options.includeHidden) {
+      where.push("published_at IS NOT NULL", "private = 0");
+    }
 
     const posts = this.db
       .prepare(
@@ -243,6 +274,7 @@ export class PostRepository {
           body: t.body,
           cover: post.cover,
           publishedAt: post.published_at,
+          private: post.private === 1,
           updatedAt: post.updated_at,
         },
       ];

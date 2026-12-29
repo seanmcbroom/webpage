@@ -30,6 +30,10 @@ const migrations: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  -- Published but hidden from the public
+  ALTER TABLE posts ADD COLUMN private INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 /** Open (or create) the database and bring its schema up to date. Use ":memory:" in tests. */

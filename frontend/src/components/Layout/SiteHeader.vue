@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
 import { getLocaleShort } from "@/utils/i18n";
+import { localizePath, parsePath } from "@/utils/locale-path";
 
 /*
  * Name, links, clock and language. App.vue renders it once above every public page, so
@@ -21,11 +22,14 @@ interface Link {
 const { t, locale } = useI18n();
 const route = useRoute();
 
+const path = (page: string) => localizePath(page, locale.value);
+
 const links = computed<Link[]>(() => [
-  { text: t("about"), href: "/about" },
-  { text: t("blog"), href: "/blog" },
-  { text: t("resume"), href: "/resume", newTab: true },
-  { text: t("contact"), href: "/contact" },
+  { text: t("about"), href: path("/about") },
+  { text: t("blog"), href: path("/blog") },
+  { text: t("projects"), href: path("/projects") },
+  { text: t("resume"), href: path("/resume"), newTab: true },
+  { text: t("contact"), href: path("/contact") },
   { text: t("github"), href: "https://github.com/seanmcbroom", newTab: true },
   // { text: t('sourceCode'), href: 'https://github.com/seanmcbroom', target: '_blank' }
 ]);
@@ -49,8 +53,11 @@ const time = computed(() =>
 <template>
   <header>
     <div class="row">
-      <component :is="route.path === '/' ? 'h1' : 'p'" class="name">
-        <RouterLink to="/">{{ t("name") }}</RouterLink>
+      <component
+        :is="parsePath(route.path).base === '/' ? 'h1' : 'p'"
+        class="name"
+      >
+        <RouterLink :to="path('/')">{{ t("name") }}</RouterLink>
       </component>
       <LanguageSelector />
     </div>
@@ -105,6 +112,12 @@ const time = computed(() =>
 .name a {
   color: var(--color-regal-blue);
   text-decoration: none;
+}
+
+/* Small enough for the links and clock to share a line */
+nav,
+.clock {
+  font-size: 15px;
 }
 
 ul {

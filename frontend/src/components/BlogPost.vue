@@ -14,6 +14,7 @@ import {
   hasAdminHint,
 } from "@/store/admin-session";
 import { getLocaleShort } from "@/utils/i18n";
+import { localizePath } from "@/utils/locale-path";
 import { renderMarkdown } from "@/utils/markdown";
 
 const route = useRoute();
@@ -119,6 +120,6 @@ watch([() => route.params.slug, () => locale.value], () => {
           : t("blog-load-error")
       }}
     </h1>
-    <RouterLink to="/blog">{{ t("blog") }}</RouterLink>
+    <RouterLink :to="localizePath('/blog', locale)">{{ t("blog") }}</RouterLink>
   </div>
 </template>

@@ -1,6 +1,7 @@
 ---
 title: Buying a けいたい (Keitai) in the United States
 date: 2026-02-11
+private: true
 ---
 
 ### The purpose of Keitai

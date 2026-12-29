@@ -86,6 +86,62 @@ describe("public posts API", () => {
     expect(admin).toHaveLength(1);
     expect(admin[0].publishedAt).toBeNull();
   });
+
+  it("hides private posts, and brings them back unchanged", async () => {
+    const setPrivate = (value: unknown, slug = "hello-world") =>
+      server.request(
+        `/api/admin/posts/${slug}`,
+        json("PATCH", { private: value }, cookie),
+      );
+    const publicStatus = async () =>
+      (await server.request("/api/posts/hello-world")).status;
+
+    const created = (await (
+      await server.request("/api/admin/posts", json("POST", post(), cookie))
+    ).json()) as PostDocument;
+
+    expect(created.private).toBe(false);
+
+    const hidden = (await (await setPrivate(true)).json()) as PostDocument;
+
+    expect(hidden).toEqual({ ...created, private: true });
+    expect(await publicStatus()).toBe(404);
+    expect(await (await server.request("/api/posts")).json()).toEqual([]);
+
+    // Saving an edit doesn't make it public
+    await server.request(
+      "/api/admin/posts/hello-world",
+      json("PUT", post(), cookie),
+    );
+    expect(await publicStatus()).toBe(404);
+
+    expect((await setPrivate(false)).status).toBe(200);
+    expect(await publicStatus()).toBe(200);
+
+    // Unpublishing clears it, so publishing again is public
+    await setPrivate(true);
+    await server.request(
+      "/api/admin/posts/hello-world",
+      json("PUT", post({ publishedAt: null }), cookie),
+    );
+    expect((await setPrivate(true)).status).toBe(404);
+    await server.request(
+      "/api/admin/posts/hello-world",
+      json("PUT", post(), cookie),
+    );
+    expect(await publicStatus()).toBe(200);
+
+    expect((await setPrivate("yes")).status).toBe(400);
+    expect((await setPrivate(true, "missing")).status).toBe(404);
+    expect(
+      (
+        await server.request(
+          "/api/admin/posts/hello-world",
+          json("PATCH", { private: true }),
+        )
+      ).status,
+    ).toBe(401);
+  });
 });
 
 describe("admin posts API", () => {

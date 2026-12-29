@@ -15,6 +15,7 @@ import {
   createPost,
   deletePost,
   getPostDocument,
+  setPostPrivate,
   updatePost,
 } from "@/api/admin";
 import { ApiError } from "@/api/client";
@@ -299,6 +300,24 @@ async function save(changes: Partial<PostInput> = {}): Promise<boolean> {
 const publish = () => save({ publishedAt: form.publishedAt ?? today() });
 const unpublish = () => save({ publishedAt: null });
 
+/** Takes effect right away and leaves unsaved edits alone */
+async function togglePrivate() {
+  const post = saved.value;
+
+  if (!post || saving.value) return;
+
+  saving.value = true;
+  error.value = "";
+
+  try {
+    saved.value = await setPostPrivate(post.slug, !post.private);
+  } catch (e) {
+    error.value = saveError(e);
+  } finally {
+    saving.value = false;
+  }
+}
+
 const publishDate = computed({
   get: () => form.publishedAt ?? "",
   // Clearing the date input doesn't unpublish; that's what the button is for
@@ -396,13 +415,18 @@ onBeforeRouteUpdate((to) =>
           class="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900"
           >draft</span
         >
+        <span
+          v-if="saved?.private"
+          class="rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-800"
+          >private</span
+        >
         <span class="text-sm text-gray-500" aria-live="polite">{{
           status
         }}</span>
 
         <div class="ml-auto flex flex-wrap gap-2">
           <RouterLink
-            v-if="published && saved"
+            v-if="published && saved && !saved.private"
             :to="`/posts/${saved.slug}`"
             class="admin-btn"
             >view</RouterLink
@@ -423,6 +447,14 @@ onBeforeRouteUpdate((to) =>
               @click="unpublish"
             >
               unpublish
+            </button>
+            <button
+              type="button"
+              class="admin-btn"
+              :disabled="saving"
+              @click="togglePrivate"
+            >
+              {{ saved?.private ? "make public" : "make private" }}
             </button>
             <button
               type="button"
