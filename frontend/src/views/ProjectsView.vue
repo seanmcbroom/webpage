@@ -5,9 +5,14 @@
     <ul class="space-y-2">
       <li v-for="project in projects" :key="project.name">
         <div class="flex items-baseline justify-between gap-5">
-          <a :href="project.href" target="_blank" rel="noopener">{{
-            project.name
-          }}</a>
+          <a
+            v-if="project.href"
+            :href="project.href"
+            target="_blank"
+            rel="noopener"
+            >{{ project.name }}</a
+          >
+          <span v-else>{{ project.name }}</span>
           <span class="shrink-0 text-[var(--color-muted)] tabular-nums">{{
             project.year
           }}</span>
@@ -27,7 +32,8 @@ interface Project {
   name: string;
   /** The year it started */
   year: number;
-  href: string;
+  /** Left out when there's nothing of mine to link to anymore */
+  href?: string;
   /** Key in locales/*.json */
   description: string;
 }
@@ -61,7 +67,6 @@ const projects: Project[] = [
   {
     name: "Emote Manager",
     year: 2023,
-    href: "https://emotemanager.xyz",
     description: "project-emote-manager",
   },
 ];
