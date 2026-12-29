@@ -1,26 +1,24 @@
 <template>
-  <div class="flex flex-col my-auto items-center space-y-6 px-4">
-    <p v-if="state === 'loading'" class="text-gray-500">{{ t("loading") }}</p>
-    <p v-else-if="state === 'error'" class="text-gray-500">
-      {{ t("blog-load-error") }}
-    </p>
-    <p v-else-if="posts.length === 0" class="text-gray-500">
-      {{ t("no-posts") }}
-    </p>
+  <div class="content">
+    <h1 class="sr-only">{{ t("blog") }}</h1>
+    <p v-if="state === 'loading'">{{ t("loading") }}</p>
+    <p v-else-if="state === 'error'">{{ t("blog-load-error") }}</p>
+    <p v-else-if="posts.length === 0">{{ t("no-posts") }}</p>
 
-    <ul v-else class="flex flex-col space-y-3 max-w-[600px]">
-      <li v-for="post in posts" :key="post.slug">
+    <ul v-else class="space-y-1">
+      <li
+        v-for="post in posts"
+        :key="post.slug"
+        class="flex items-baseline justify-between gap-5"
+      >
         <RouterLink :to="`/posts/${post.slug}`">{{ post.title }}</RouterLink>
-        <span class="text-gray-500 text-sm ml-2">{{
-          formatDate(post.publishedAt, locale)
-        }}</span>
-        <p v-if="post.description" class="text-gray-600 text-sm">
-          {{ post.description }}
-        </p>
+        <time
+          :datetime="post.publishedAt ?? undefined"
+          class="shrink-0 text-[var(--color-muted)] tabular-nums"
+          >{{ formatPostDate(post.publishedAt, locale) }}</time
+        >
       </li>
     </ul>
-
-    <RouterLink to="/">{{ t("home") }}</RouterLink>
   </div>
 </template>
 
@@ -31,7 +29,7 @@ import { useI18n } from "vue-i18n";
 import type { PostSummary } from "@/api/posts";
 import { listPosts } from "@/api/posts";
 import { useMeta } from "@/composables/useMeta";
-import { formatDate } from "@/utils/dates";
+import { formatPostDate } from "@/utils/dates";
 import { getLocaleShort } from "@/utils/i18n";
 
 const { t, locale } = useI18n();

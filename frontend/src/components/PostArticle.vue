@@ -2,14 +2,12 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatDate, sameDay } from "@/utils/dates";
+import { formatPostDate, sameDay } from "@/utils/dates";
 
 /*
  * A rendered post: header plus body. Used by the post page and the editor preview, so
  * what you see while writing is what gets published.
  */
-
-const AUTHOR = "Sean McBroom";
 
 const props = defineProps<{
   title: string;
@@ -24,12 +22,12 @@ const { t, locale } = useI18n();
 
 const byline = computed(() =>
   [
-    `${t("by")} ${AUTHOR}`,
+    `${t("by")} ${t("name")}`,
     props.publishedAt &&
-      `${t("uploaded")} ${formatDate(props.publishedAt, locale.value)}`,
+      `${t("uploaded")} ${formatPostDate(props.publishedAt, locale.value)}`,
     props.updatedAt &&
       !sameDay(props.publishedAt, props.updatedAt) &&
-      `${t("updated")} ${formatDate(props.updatedAt, locale.value)}`,
+      `${t("updated")} ${formatPostDate(props.updatedAt, locale.value)}`,
   ]
     .filter(Boolean)
     .join(" • "),
@@ -38,14 +36,14 @@ const byline = computed(() =>
 
 <template>
   <article class="prose">
-    <header class="border-b border-gray-200 [&>*]:mb-5 [&>*]:mt-0 mb-5">
-      <h1 class="font-extrabold text-3xl md:text-4xl leading-tight">
+    <header class="not-prose mb-5 space-y-1">
+      <h1 class="text-[26px] font-bold leading-tight">
         {{ title }}
       </h1>
 
-      <p class="text-gray-500 text-sm">{{ byline }}</p>
+      <p class="text-sm text-[var(--color-muted)]">{{ byline }}</p>
 
-      <p v-if="description" class="text-gray-600 italic text-sm">
+      <p v-if="description" class="italic">
         {{ description }}
       </p>
 
@@ -53,6 +51,6 @@ const byline = computed(() =>
     </header>
 
     <!-- Markdown content -->
-    <div v-html="html" class="[&>*]:mb-4 [&>*]:mt-4"></div>
+    <div v-html="html"></div>
   </article>
 </template>

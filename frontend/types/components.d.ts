@@ -22,6 +22,7 @@ declare module 'vue' {
     ResponsiveImage: typeof import('./../src/components/Layout/ResponsiveImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SiteHeader: typeof import('./../src/components/Layout/SiteHeader.vue')['default']
   }
 }
 
@@ -37,4 +38,5 @@ declare global {
   const ResponsiveImage: typeof import('./../src/components/Layout/ResponsiveImage.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
+  const SiteHeader: typeof import('./../src/components/Layout/SiteHeader.vue')['default']
 }

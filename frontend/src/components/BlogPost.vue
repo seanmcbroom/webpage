@@ -16,9 +16,6 @@ import {
 import { getLocaleShort } from "@/utils/i18n";
 import { renderMarkdown } from "@/utils/markdown";
 
-const LAYOUT =
-  "md:max-w-[700px] max-w-[500px] mx-auto my-10 px-4 sm:px-6 lg:px-0";
-
 const route = useRoute();
 const { t, locale } = useI18n();
 
@@ -89,13 +86,11 @@ watch([() => route.params.slug, () => locale.value], () => {
 </script>
 
 <template>
-  <article v-if="state === 'loading'" class="prose" :class="LAYOUT">
-    <p class="text-gray-500">{{ t("loading") }}</p>
-  </article>
+  <p v-if="state === 'loading'" class="content">{{ t("loading") }}</p>
 
   <PostArticle
     v-else-if="post"
-    :class="LAYOUT"
+    class="content max-w-none"
     :title="post.title"
     :description="post.description"
     :html="html"
@@ -107,20 +102,17 @@ watch([() => route.params.slug, () => locale.value], () => {
         {{ t("post-not-translated") }}
       </p>
 
-      <div class="flex items-center gap-4">
-        <LanguageSelector />
-        <RouterLink
-          v-if="adminSession.admin"
-          :to="`/admin/posts/${post.slug}`"
-          class="text-sm"
-          >edit post</RouterLink
-        >
-      </div>
+      <RouterLink
+        v-if="adminSession.admin"
+        :to="`/admin/posts/${post.slug}`"
+        class="text-sm"
+        >edit post</RouterLink
+      >
     </template>
   </PostArticle>
 
-  <article v-else class="prose" :class="LAYOUT">
-    <h1 class="font-extrabold text-3xl md:text-4xl leading-tight">
+  <div v-else class="content">
+    <h1 class="text-2xl font-bold leading-tight">
       {{
         state === "not-found"
           ? t("unavailable-blog-post")
@@ -128,5 +120,5 @@ watch([() => route.params.slug, () => locale.value], () => {
       }}
     </h1>
     <RouterLink to="/blog">{{ t("blog") }}</RouterLink>
-  </article>
+  </div>
 </template>
