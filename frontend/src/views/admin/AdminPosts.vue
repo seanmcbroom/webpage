@@ -4,7 +4,7 @@ import "./admin.css";
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 
-import { deletePost, listAllPosts, logout } from "@/api/admin";
+import { deletePost, listAllPosts, logout, setPostPrivate } from "@/api/admin";
 import { ApiError } from "@/api/client";
 import type { PostSummary } from "@/api/posts";
 import { useMeta } from "@/composables/useMeta";
@@ -50,6 +50,16 @@ const remove = async (post: PostSummary) => {
     posts.value = posts.value.filter((p) => p.slug !== post.slug);
   } catch (e) {
     error.value = `Couldn't delete: ${e instanceof Error ? e.message : e}`;
+  }
+};
+
+const togglePrivate = async (post: PostSummary) => {
+  error.value = "";
+
+  try {
+    post.private = (await setPostPrivate(post.slug, !post.private)).private;
+  } catch (e) {
+    error.value = `Couldn't change it: ${e instanceof Error ? e.message : e}`;
   }
 };
 
@@ -104,13 +114,18 @@ const signOut = async () => {
               class="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900"
               >draft</span
             >
+            <span
+              v-if="post.private"
+              class="ml-1.5 rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-800"
+              >private</span
+            >
             <span> · edited {{ date(post.updatedAt) }}</span>
             <span> · {{ post.locales.join(", ") }}</span>
           </div>
         </div>
 
         <RouterLink
-          v-if="post.publishedAt"
+          v-if="post.publishedAt && !post.private"
           :to="`/posts/${post.slug}`"
           class="text-sm"
           >view</RouterLink
@@ -118,6 +133,14 @@ const signOut = async () => {
         <RouterLink :to="`/admin/posts/${post.slug}`" class="admin-btn"
           >edit</RouterLink
         >
+        <button
+          v-if="post.publishedAt"
+          class="admin-btn"
+          type="button"
+          @click="togglePrivate(post)"
+        >
+          {{ post.private ? "make public" : "make private" }}
+        </button>
         <button class="admin-btn danger" type="button" @click="remove(post)">
           delete
         </button>

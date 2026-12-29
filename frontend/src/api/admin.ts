@@ -19,6 +19,8 @@ export interface PostDocument {
   cover: string | null;
   /** YYYY-MM-DD; null = draft */
   publishedAt: string | null;
+  /** Hidden from the public, but keeps its publish date. Drafts are never private. */
+  private: boolean;
   createdAt: string;
   updatedAt: string;
   /** Keyed by locale ("en", "ja") */
@@ -64,6 +66,17 @@ export function updatePost(
   input: PostInput
 ): Promise<PostDocument> {
   return api(postPath(slug), { method: "PUT", json: input });
+}
+
+/** Hide a published post from the public, or show it again */
+export function setPostPrivate(
+  slug: string,
+  isPrivate: boolean
+): Promise<PostDocument> {
+  return api(postPath(slug), {
+    method: "PATCH",
+    json: { private: isPrivate }
+  });
 }
 
 export function deletePost(slug: string): Promise<void> {

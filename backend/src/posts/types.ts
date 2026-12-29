@@ -13,6 +13,8 @@ export interface PostDocument {
   cover: string | null;
   /** YYYY-MM-DD; null = draft */
   publishedAt: string | null;
+  /** Hidden from the public, but keeps its publish date. Drafts are never private. */
+  private: boolean;
   createdAt: string;
   updatedAt: string;
   translations: Record<string, Translation>;
@@ -29,6 +31,7 @@ export interface PostSummary {
   description: string;
   cover: string | null;
   publishedAt: string | null;
+  private: boolean;
   updatedAt: string;
 }
 

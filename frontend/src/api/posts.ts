@@ -22,6 +22,8 @@ export interface PostSummary {
   cover: string | null;
   /** YYYY-MM-DD; null = draft */
   publishedAt: string | null;
+  /** Hidden from the public, but keeps its publish date */
+  private: boolean;
   /** ISO timestamp */
   updatedAt: string;
 }

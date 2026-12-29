@@ -62,7 +62,12 @@ function importImages(
 export function readSeedPosts(
   seedDir: string,
   uploadsDir: string,
-): { input: PostInput; createdAt?: string; updatedAt?: string }[] {
+): {
+  input: PostInput;
+  private: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}[] {
   const postsDir = path.join(seedDir, "posts");
 
   if (!fs.existsSync(postsDir)) return [];
@@ -77,6 +82,7 @@ export function readSeedPosts(
       let updatedAt: string | undefined;
       let cover: string | null = null;
       let draft = false;
+      let isPrivate = false;
 
       for (const file of fs
         .readdirSync(postDir)
@@ -95,6 +101,7 @@ export function readSeedPosts(
         publishedAt ??= normalizeDate(data.date ?? data.upload);
         updatedAt ??= normalizeDate(data.updated ?? data.update);
         draft ||= data.draft === "true";
+        isPrivate ||= data.private === "true";
 
         if (data.cover && !cover) {
           cover = importImage(data.cover, postDir, uploadsDir) ?? data.cover;
@@ -116,6 +123,7 @@ export function readSeedPosts(
 
       return {
         input,
+        private: isPrivate,
         createdAt: publishedAt && `${publishedAt}T12:00:00.000Z`,
         updatedAt:
           (updatedAt ?? publishedAt) &&
@@ -139,8 +147,8 @@ export function seedIfNeeded(
   const posts = repo.count() === 0 ? readSeedPosts(seedDir, uploadsDir) : [];
 
   transaction(db, () => {
-    for (const { input, createdAt, updatedAt } of posts) {
-      repo.create(input, { createdAt, now: updatedAt });
+    for (const { input, private: isPrivate, createdAt, updatedAt } of posts) {
+      repo.create(input, { createdAt, now: updatedAt, private: isPrivate });
     }
 
     setMeta(db, SEEDED_KEY, new Date().toISOString());
