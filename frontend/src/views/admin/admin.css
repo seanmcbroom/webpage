@@ -1,0 +1,52 @@
+/* Editor UI. Imported by the admin views only, so it ships with their lazy chunk. */
+@reference "../../assets/main.css";
+
+.admin-input {
+  @apply w-full rounded border border-gray-300 bg-white px-2 py-1;
+}
+
+.admin-input:focus,
+.admin-btn:focus-visible {
+  @apply outline-2 outline-offset-1 outline-[var(--color-accent)];
+}
+
+.admin-label {
+  @apply mb-1 block text-sm text-gray-600;
+}
+
+/* Also used on links; beats the global a:link underline */
+.admin-btn,
+a.admin-btn:link,
+a.admin-btn:visited {
+  @apply inline-flex cursor-pointer items-center rounded border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 no-underline;
+}
+
+.admin-btn:hover:not(:disabled) {
+  @apply bg-gray-100;
+}
+
+.admin-btn:disabled {
+  @apply cursor-default opacity-50;
+}
+
+.admin-btn.primary,
+a.admin-btn.primary:link,
+a.admin-btn.primary:visited {
+  @apply border-[var(--color-accent)] bg-[var(--color-accent)] text-white;
+}
+
+.admin-btn.primary:hover:not(:disabled) {
+  @apply bg-[var(--color-regal-blue)];
+}
+
+.admin-btn.danger {
+  @apply border-red-200 text-red-700;
+}
+
+.admin-btn.danger:hover:not(:disabled) {
+  @apply bg-red-50;
+}
+
+.admin-error {
+  @apply rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800;
+}

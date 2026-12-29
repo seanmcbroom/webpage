@@ -28,6 +28,19 @@ export function formatDate(
   return date ? new Intl.DateTimeFormat(locale, options).format(date) : "";
 }
 
+/**
+ * A post's date as the site shows it: "Feb 11, 2026" in English, "2026年2月11日" in
+ * Japanese (whose medium style would be the more technical "2026/02/11").
+ */
+export function formatPostDate(
+  value: string | null | undefined,
+  locale: string
+): string {
+  return formatDate(value, locale, {
+    dateStyle: locale.startsWith("ja") ? "long" : "medium"
+  });
+}
+
 /** True when both values fall on the same calendar day (in the viewer's time zone) */
 export function sameDay(
   a: string | null | undefined,

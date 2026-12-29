@@ -42,6 +42,21 @@ describe("serving the SPA", () => {
     }
   });
 
+  it("asks search engines not to index the editor", async () => {
+    for (const route of ["/admin", "/admin/posts/new"]) {
+      const res = await fetch(server.base + route);
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+
+    for (const route of ["/", "/administrator", "/posts/admin"]) {
+      const res = await fetch(server.base + route);
+
+      expect(res.headers.get("x-robots-tag")).toBeNull();
+    }
+  });
+
   it("caches hashed assets forever", async () => {
     const res = await fetch(`${server.base}/assets/index-abc123.js`);
 
