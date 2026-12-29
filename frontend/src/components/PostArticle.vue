@@ -36,13 +36,17 @@ const byline = computed(() =>
 
 <template>
   <article class="prose">
+    <!-- Header -->
     <header class="not-prose mb-5 space-y-1">
+      <!-- Title -->
       <h1 class="text-[26px] font-bold leading-tight">
         {{ title }}
       </h1>
 
+      <!-- Metadata -->
       <p class="text-sm text-[var(--color-muted)]">{{ byline }}</p>
 
+      <!-- Description -->
       <p v-if="description" class="italic">
         {{ description }}
       </p>

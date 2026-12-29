@@ -44,19 +44,14 @@ const framed = computed(
 </template>
 
 <style scoped>
-/* Every public page: one column as wide as the home photo, starting at the same height */
+/* Every public page: one column as wide as the home photo, centered in the window */
 .panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
   max-width: calc(560px + 32px);
-  padding: clamp(16px, 13vh, 140px) 16px 64px;
-}
-
-@media (max-width: 640px) {
-  .panel {
-    padding-top: 24px;
-  }
+  margin-block: auto;
+  padding: 32px 16px;
 }
 </style>

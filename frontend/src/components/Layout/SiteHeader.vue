@@ -27,6 +27,7 @@ const links = computed<Link[]>(() => [
   { text: t("resume"), href: "/resume", newTab: true },
   { text: t("contact"), href: "/contact" },
   { text: t("github"), href: "https://github.com/seanmcbroom", newTab: true },
+  // { text: t('sourceCode'), href: 'https://github.com/seanmcbroom', target: '_blank' }
 ]);
 
 const now = shallowRef(new Date());

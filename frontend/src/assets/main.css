@@ -89,8 +89,12 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* A page below the header */
+/*
+ * A page below the header. At least as tall as the home photo (1656x1022), so short pages
+ * center at the same height and the header doesn't move between them.
+ */
 .content {
+  min-height: calc(min(560px, 100vw - 32px) * 1022 / 1656);
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
 }
