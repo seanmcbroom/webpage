@@ -35,6 +35,12 @@ interface Project {
 // Newest first. Only the ones worth showing; the rest are on GitHub.
 const projects: Project[] = [
   {
+    name: "Firefly Reader",
+    year: 2026,
+    href: "https://github.com/seanmcbroom/firefly-reader",
+    description: "project-firefly",
+  },
+  {
     name: "Momentum Arts",
     year: 2026,
     href: "https://momentumarts.org",
@@ -57,18 +63,6 @@ const projects: Project[] = [
     year: 2023,
     href: "https://emotemanager.xyz",
     description: "project-emote-manager",
-  },
-  {
-    name: "Jellyfin Discord Webhooks",
-    year: 2023,
-    href: "https://github.com/seanmcbroom/jellyfin-discord-webhooks",
-    description: "project-jellyfin-webhooks",
-  },
-  {
-    name: "osu!Collector Downloader",
-    year: 2023,
-    href: "https://github.com/seanmcbroom/osu-collector-downloader",
-    description: "project-osu-collector",
   },
 ];
 
